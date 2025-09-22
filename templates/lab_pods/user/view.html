@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Pod{% endblock %}
+
+{% block content %}
+{% set curr_lang = get_locale() %}
+<script>const ctxLocale="{{ curr_lang }}"</script>
+<div class="container py-4">
+  <h1 class="mb-4" data-i18n="pod_header">Pod Information</h1>
+
+  {% if team is none %}
+    <div class="alert alert-warning" data-i18n="pod_team_missing" role="alert">
+      You are not part of a team. Join a team to view lab pod details.
+    </div>
+  {% else %}
+    {% if pod_id is none %}
+      <div class="alert alert-info" data-i18n="pod_unassigned" role="alert">
+        No pod has been assigned to your team yet. Please check back later.
+      </div>
+    {% endif %}
+
+    {% if content %}
+      <div class="card">
+        <div class="card-body">
+          {{ content|safe }}
+        </div>
+      </div>
+    {% else %}
+      <p class="text-muted" data-i18n="pod_information_missing">No pod information has been published yet.</p>
+    {% endif %}
+  {% endif %}
+</div>
+
+{% endblock %}
