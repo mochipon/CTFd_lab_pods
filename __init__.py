@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from typing import Iterable, Optional
 
 from flask import (
     Blueprint,
@@ -43,11 +42,10 @@ POD_TOKEN_PATTERN = re.compile(r":pod_id:", re.IGNORECASE)
 
 def _ensure_team_accessor() -> None:
     """Attach the ``lab_pod_id`` property to the ``Teams`` model once."""
-
     if hasattr(Teams, "lab_pod_id"):
         return
 
-    def _get_lab_pod_id(team: Teams) -> Optional[int]:
+    def _get_lab_pod_id(team: Teams) -> int | None:
         pod = getattr(team, "lab_pod", None)
         if pod is None and team.id is not None:
             pod = Pod.query.filter_by(team_id=team.id).first()
@@ -63,8 +61,8 @@ class PodAssignment:
     """Lightweight representation of a pod for templating purposes."""
 
     id: int
-    team_id: Optional[int]
-    team_name: Optional[str]
+    team_id: int | None
+    team_name: str | None
 
 
 class Pod(db.Model):
@@ -87,7 +85,6 @@ class Pod(db.Model):
 
     def as_assignment(self) -> PodAssignment:
         """Return a serializable representation of the pod."""
-
         return PodAssignment(
             id=self.id,
             team_id=self.team_id,
@@ -95,18 +92,18 @@ class Pod(db.Model):
         )
 
     def __repr__(self) -> str:  # pragma: no cover - debugging helper
+        """Return a developer-friendly string representation of the pod."""
         return f"<Pod id={self.id} team_id={self.team_id}>"
 
 
 _ensure_team_accessor()
 
 
-def get_team_pod_id(team: Optional[Teams] = None) -> Optional[int]:
+def get_team_pod_id(team: Teams | None = None) -> int | None:
     """Return the pod identifier associated with ``team``.
 
     If *team* is ``None`` the currently authenticated user's team is used.
     """
-
     if team is None:
         team = get_current_team()
     if team is None:
@@ -117,19 +114,8 @@ def get_team_pod_id(team: Optional[Teams] = None) -> Optional[int]:
     return pod.id if pod else None
 
 
-def substitute_pod_tokens(text: Optional[str], pod_id: Optional[int]) -> str:
-    """Replace ``:pod_id:`` tokens inside *text* with *pod_id*.
-
-    Parameters
-    ----------
-    text:
-        The source string which may contain tokens. ``None`` yields an empty
-        string.
-    pod_id:
-        The numeric pod identifier to substitute. If ``None`` the original
-        string is returned unchanged.
-    """
-
+def substitute_pod_tokens(text: str | None, pod_id: int | None) -> str:
+    """Replace ``:pod_id:`` tokens inside *text* with *pod_id*."""
     if not text:
         return ""
     if pod_id is None:
@@ -151,9 +137,8 @@ user_blueprint = Blueprint(
 )
 
 
-def _parse_int(value: Optional[str]) -> Optional[int]:
+def _parse_int(value: str | None) -> int | None:
     """Safely parse an integer from *value* returning ``None`` if invalid."""
-
     if value is None or value == "":
         return None
     try:
@@ -167,7 +152,6 @@ def _parse_int(value: Optional[str]) -> Optional[int]:
 @bypass_csrf_protection
 def admin_index():  # type: ignore[override]
     """Render the administration interface and process changes."""
-
     if request.method == "POST":
         action = request.form.get("action")
         if action == "create":
@@ -191,7 +175,6 @@ def admin_index():  # type: ignore[override]
 
 def _handle_create_pod():
     """Create a new pod from the submitted form data."""
-
     pod = Pod()
     pod_id = _parse_int(request.form.get("pod_id"))
     team_id = _parse_int(request.form.get("team_id"))
@@ -212,7 +195,6 @@ def _handle_create_pod():
 
 def _handle_update_pod():
     """Update or delete an existing pod."""
-
     original_id = _parse_int(request.form.get("original_id"))
     if original_id is None:
         abort(400)
@@ -245,7 +227,6 @@ def _handle_update_pod():
 
 def _handle_update_markdown():
     """Persist the shared lab instructions markdown."""
-
     content = request.form.get("pod_markdown", "")
     set_config("lab_pods_markdown", content)
     flash("Pod instructions updated", "success")
@@ -256,7 +237,6 @@ def _handle_update_markdown():
 @authed_only
 def user_pod_view():
     """Render the competitor-facing pod instructions page."""
-
     team = get_current_team()
     pod_id = get_team_pod_id(team)
     content = substitute_pod_tokens(get_config("lab_pods_markdown") or "", pod_id)
@@ -273,7 +253,6 @@ def user_pod_view():
 
 def load(app):
     """Register blueprints and static assets with the host application."""
-
     upgrade(plugin_name="lab_pods")
     register_plugin_assets_directory(app, base_path="/plugins/CTFd_lab_pods/assets/")
     register_plugin_script("/plugins/CTFd_lab_pods/assets/view.js")
