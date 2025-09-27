@@ -1,9 +1,9 @@
 {% extends "admin/base.html" %}
 
 {% block content %}
-<div class="container-fluid">
+<div class="container mt-5">
   <div class="pb-3 d-flex justify-content-between align-items-center">
-    <h1 class="h3 mb-0">Pods</h1>
+    <h1 class="h3 mb-0">Pods Management</h1>
     <a class="btn btn-outline-secondary" href="{{ url_for('admin.teams_listing') }}">
       Manage Teams
     </a>
@@ -14,7 +14,6 @@
       {% for category, message in messages %}
         <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
           {{ message }}
-          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
       {% endfor %}
     {% endif %}
@@ -25,12 +24,12 @@
     <div class="card-body">
       <form method="post" class="row g-3">
         <input type="hidden" name="action" value="create">
-        <div class="col-sm-3">
+        <div class="col-sm-6">
           <label class="form-label" for="pod_id">Pod ID (optional)</label>
           <input type="number" class="form-control" name="pod_id" id="pod_id" min="0" placeholder="Auto">
           <small class="form-text text-muted">Leave blank to auto assign. IDs may be updated later.</small>
         </div>
-        <div class="col-sm-3">
+        <div class="col-sm-6">
           <label class="form-label" for="team_id">Assigned Team</label>
           <select class="form-control" name="team_id" id="team_id">
             <option value="">Unassigned</option>
@@ -39,7 +38,7 @@
             {% endfor %}
           </select>
         </div>
-        <div class="col-sm-12 col-md-3 align-self-end">
+        <div class="col-sm-12 align-self-center text-center">
           <button type="submit" class="btn btn-primary">Create</button>
         </div>
       </form>
